@@ -47,12 +47,14 @@ type NavigationProps = {
   view: View
   month: string
   navigate: (target: View) => void
+  prepare: (target: View) => void
 }
 
 export function Navigation({
   view,
   month,
   navigate,
+  prepare,
   mobile = false,
 }: NavigationProps & { mobile?: boolean }) {
   return (
@@ -67,6 +69,8 @@ export function Navigation({
         <a
           key={id}
           aria-current={id === view ? 'page' : undefined}
+          onPointerEnter={() => prepare(id)}
+          onFocus={() => prepare(id)}
           href={'?' + new URLSearchParams({ view: id, ...(month ? { month } : {}) })}
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return

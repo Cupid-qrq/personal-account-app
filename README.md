@@ -1,4 +1,4 @@
-# Ledger Atlas 4.1
+# Ledger Atlas 4.1.1
 
 在本机记账、查账和回顾一年。Windows 桌面版、React 界面和 FastAPI 服务共用一个账本。钱迹 CSV、XLSX、XLS 文件可先预览再合并，账单变更可以追溯到原记录。
 

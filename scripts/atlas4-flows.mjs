@@ -196,6 +196,11 @@ export async function atlasFlows({
     await go('?month=2026-10', '.landscape')
     await row('翻阅四季画册')
     await ready('.print-view')
+    await call('press_key', { key: '[' })
+    assert(
+      await evaluate("()=>document.querySelector('#page-title').textContent==='十月的生活账本'"),
+      'an open gallery must consume background shortcuts',
+    )
     await click('button', '上一幅')
     await until("()=>document.querySelector('.print-plate strong')?.textContent==='灯塔与帆'")
     await click('button', '山间列车')

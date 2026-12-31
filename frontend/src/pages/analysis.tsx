@@ -4,8 +4,8 @@ import { ArrowUpRight } from 'lucide-react'
 import { WeekdayChart } from '@/components/charts'
 import { Loading, ErrorState } from '@/components/shared'
 import { categoryColor, chartAmount, dayLabel, money } from '@/lib/format'
-import { request, monthQuery } from '@/lib/api'
-import type { Patterns, Summary, OpenLedger } from '@/lib/types'
+import { patternQuery } from '@/lib/queries'
+import type { Summary, OpenLedger } from '@/lib/types'
 import { MonthComparison } from '@/components/month-comparison'
 import { CategoryTimeline } from '@/components/category-timeline'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
@@ -24,9 +24,7 @@ export default function Analysis({
     ? params.get('panel')!
     : 'month'
   const pattern = useQuery({
-    queryKey: ['patterns', data.month],
-    queryFn: ({ signal }) =>
-      request<Patterns>(`/patterns${monthQuery(data.month || '')}`, { signal }),
+    ...patternQuery(data.month!),
     enabled: panel === 'month',
   })
   const peak = [...data.daily].sort((a, b) => b.amount - a.amount)[0]

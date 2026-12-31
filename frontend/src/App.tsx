@@ -15,15 +15,23 @@ import { Navigation, PageHeading, Sidebar, Toolbar, navigation } from '@/compone
 import { useIdentity } from '@/lib/auth'
 import { MotionScene, useReadingMotion } from '@/components/motion'
 import { request, monthQuery } from '@/lib/api'
+import { patternQuery, transactionQuery } from '@/lib/queries'
 import { annualQuery, downloadSummary, downloadYear } from '@/lib/report'
 import { useLocationState, ViewSettings } from '@/lib/location'
 import { localDate, money, monthLabel } from '@/lib/format'
 import type { Summary, Transaction, View, LedgerFilter } from '@/lib/types'
-const Overview = lazy(() => import('@/pages/overview'))
-const Analysis = lazy(() => import('@/pages/analysis'))
-const Ledger = lazy(() => import('@/pages/ledger'))
-const Annual = lazy(() => import('@/pages/annual'))
-const DataPage = lazy(() => import('@/pages/data'))
+const pages = {
+  overview: () => import('@/pages/overview'),
+  analysis: () => import('@/pages/analysis'),
+  ledger: () => import('@/pages/ledger'),
+  annual: () => import('@/pages/annual'),
+  data: () => import('@/pages/data'),
+}
+const Overview = lazy(pages.overview)
+const Analysis = lazy(pages.analysis)
+const Ledger = lazy(pages.ledger)
+const Annual = lazy(pages.annual)
+const DataPage = lazy(pages.data)
 const ReportDialog = lazy(() => import('@/components/report-dialog'))
 const NewEntry = lazy(() => import('@/components/new-entry'))
 
@@ -131,6 +139,15 @@ export function App() {
   useEffect(() => {
     document.title = label + ' · Ledger Atlas'
   }, [label])
+  // Prepare the route and its read-only query together. A failed speculative
+  // load must never prevent a normal navigation or its retry UI.
+  function prepare(target: View) {
+    if (target === view || changing || !data?.month) return
+    void pages[target]().catch(() => undefined)
+    if (target === 'ledger') void qc.prefetchQuery(transactionQuery(selected, 'month'))
+    if (target === 'annual') void qc.prefetchQuery(annualQuery(selected.slice(0, 4)))
+    if (target === 'analysis' && !params.has('panel')) void qc.prefetchQuery(patternQuery(selected))
+  }
   function toggleRail() {
     setCollapsed(!collapsed)
     try {
@@ -204,7 +221,10 @@ export function App() {
       e.defaultPrevented ||
       e.isComposing ||
       e.repeat ||
-      document.querySelector('[role="dialog"],[role="alertdialog"],[role="listbox"],[role="menu"]')
+      // Radix keeps a closed surface in the DOM until its exit animation ends.
+      document.querySelector(
+        ':is([role="dialog"],[role="alertdialog"],[role="listbox"],[role="menu"]):not([data-state="closed"])',
+      )
     )
       return
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -265,7 +285,7 @@ export function App() {
       toast.error((error as Error).message)
     }
   }
-  const nav = { view, month: changing ? month : selected, navigate }
+  const nav = { view, month: changing ? month : selected, navigate, prepare }
   const scene = view + ':' + selected
   return (
     <TooltipProvider>
@@ -337,6 +357,7 @@ export function App() {
                       <Overview
                         data={data}
                         onLedger={openLedger}
+                        prepareLedger={() => prepare('ledger')}
                         onDetail={openDetail}
                         onBudget={() => setBudgetOpen(true)}
                         onReview={editor}

@@ -10,6 +10,7 @@ import { BudgetProgress } from '@/components/budget'
 type Props = {
   data: Summary
   onLedger: OpenLedger
+  prepareLedger: () => void
   onDetail: (row: Transaction) => void
   onBudget: () => void
   onReview: () => void
@@ -20,6 +21,7 @@ type Props = {
 export default function Overview({
   data,
   onLedger,
+  prepareLedger,
   onDetail,
   onBudget,
   onReview,
@@ -92,7 +94,11 @@ export default function Overview({
           </span>
         </Metric>
       </div>
-      <div className="overview-charts">
+      <div
+        className="overview-charts"
+        onPointerEnter={prepareLedger}
+        onFocusCapture={prepareLedger}
+      >
         <CashChart data={data} onLedger={onLedger} />
         <CategoryChart data={data} onAnalysis={onAnalysis} onLedger={onLedger} />
       </div>

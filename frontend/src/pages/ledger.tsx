@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Choice, CategoryIcon, Empty, Loading, ErrorState } from '@/components/shared'
 import { EntryList } from '@/components/entry-list'
 const ClassifyExpenses = lazy(() => import('@/components/classify-expenses'))
-import { request, monthQuery } from '@/lib/api'
+import { transactionQuery } from '@/lib/queries'
 import { money, dayLabel, exportCsv, hasNote, categoryPath, monthLabel } from '@/lib/format'
 import type { Summary, Transaction, OpenDetail } from '@/lib/types'
 const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
@@ -55,14 +55,7 @@ export default function Ledger({
   const min = params.get('min') || '',
     max = params.get('max') || ''
   const invalidRange = !!(min && max && Number(min) > Number(max))
-  const query = useQuery({
-    queryKey: ['transactions', data.month, scope],
-    queryFn: ({ signal }) =>
-      request<{ rows: Transaction[] }>(
-        `/transactions${monthQuery(data.month || '')}&scope=${scope}`,
-        { signal },
-      ),
-  })
+  const query = useQuery(transactionQuery(data.month!, scope))
   const subcategory = params.get('subcategory') || ''
   const weekday = weekdays.find((day) => day === params.get('weekday')) || ''
   const byDay = params.get('byDay') === '1'
