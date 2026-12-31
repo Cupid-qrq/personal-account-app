@@ -8,7 +8,6 @@ sys.path.insert(0, str(ROOT))
 
 from backend.ingest import rebuild
 
-
 if __name__ == "__main__":
     result = rebuild()
     print(f"sources={len(result['source_files'])}")
@@ -17,4 +16,3 @@ if __name__ == "__main__":
     print(f"date_range={result['date_min']}..{result['date_max']}")
     print("months=" + ",".join(result["months"]))
     print("status=ok")
-

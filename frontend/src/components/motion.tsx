@@ -92,8 +92,7 @@ export function useReadingMotion(sceneKey: string) {
   const { reduced } = useMotionPreference()
   useEffect(() => {
     let frame = 0
-    const nativeScroll = CSS.supports('animation-timeline', 'scroll(root block)')
-    document.documentElement.dataset.scrollEngine = nativeScroll ? 'native' : 'fallback'
+    document.documentElement.dataset.scrollEngine = 'raf'
     function paint() {
       frame = 0
       const top = window.scrollY
@@ -102,7 +101,7 @@ export function useReadingMotion(sceneKey: string) {
       root.style.setProperty('--reading-progress', String(Math.min(1, top / length)))
       root.style.setProperty(
         '--hero-progress',
-        reduced ? '0' : String(Math.max(0, Math.min(1, top / 260))),
+        reduced ? '0' : String(Math.max(0, Math.min(1, top / 96))),
       )
       root.dataset.scrolled = top > 40 ? 'true' : 'false'
     }
@@ -131,6 +130,43 @@ export function MotionScene({ children, sceneKey }: { children: ReactNode; scene
     if (!root || reduced) return
     const registered = new WeakSet<Element>(),
       animations = new Set<Animation>()
+    const reveal =
+      '.money-summary,.overview-charts,.annual-section,.paper-panel,.import-callout,.ledger-content,.month-note-panel,.recent-block .entry-line,.budget-progress,.opening-year,.archive-year,.ledger-day'
+    const controls = '.range-control,.comparison-modes'
+    const attached = new Set<HTMLElement>()
+    const pending = new Set<HTMLElement>()
+    let indicatorFrame = 0
+    // Only measure controls that changed. Batch geometry reads before style writes.
+    function paintIndicators() {
+      indicatorFrame = 0
+      const targets = Array.from(pending, (element) => {
+        const active = element.querySelector<HTMLElement>(':scope > button[aria-pressed=true]')
+        return {
+          element,
+          box:
+            active && active.offsetWidth
+              ? [active.offsetLeft, active.offsetTop, active.offsetWidth, active.offsetHeight]
+              : null,
+        }
+      })
+      pending.clear()
+      for (const { element, box } of targets) {
+        if (!box || !element.isConnected) {
+          element.removeAttribute('data-slide')
+          continue
+        }
+        for (const [i, key] of ['x', 'y', 'w', 'h'].entries())
+          element.style.setProperty('--slide-' + key, box[i] + 'px')
+        element.dataset.slide = 'true'
+      }
+    }
+    function schedule(element: HTMLElement) {
+      pending.add(element)
+      if (!indicatorFrame) indicatorFrame = requestAnimationFrame(paintIndicators)
+    }
+    const resize = new ResizeObserver((entries) =>
+      entries.forEach((e) => schedule(e.target as HTMLElement)),
+    )
     const observer = new IntersectionObserver(
       (entries) => {
         let stagger = 0
@@ -139,34 +175,69 @@ export function MotionScene({ children, sceneKey }: { children: ReactNode; scene
           observer.unobserve(entry.target)
           // Content is visible by default. Never depend on animation completion for correctness.
           entry.target.setAttribute('data-revealed', 'true')
-          const animation = entry.target.animate([{ translate: '0 14px' }, { translate: '0 0' }], {
-            id: 'atlas-reveal',
-            duration: 480,
-            delay: Math.min(stagger++ * 40, 160),
-            easing: 'cubic-bezier(.22,1,.36,1)',
-          })
+          if (!entry.target.isConnected || entry.target.matches(':focus-within')) continue
+          const item = entry.target.matches('.entry-line,.archive-year,.ledger-day')
+          const animation = entry.target.animate(
+            [
+              { translate: item ? '0 6px' : '0 10px', opacity: 0.78 },
+              { translate: '0 0', opacity: 1 },
+            ],
+            {
+              id: 'atlas-reveal',
+              duration: item ? 320 : 420,
+              delay: Math.min(stagger++ * 34, 136),
+              fill: 'backwards',
+              easing: 'cubic-bezier(.22,1,.36,1)',
+            },
+          )
           animations.add(animation)
           animation.finished.catch(() => {}).finally(() => animations.delete(animation))
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
+      { threshold: 0, rootMargin: '0px 0px 20px 0px' },
     )
-    function register() {
-      root!
-        .querySelectorAll(
-          '.money-summary,.overview-charts,.budget-strip,.overview-bottom>section,.paper-panel,.import-callout,.ledger-content,.month-note-panel,.recent-transactions>button',
-        )
-        .forEach((element) => {
-          if (!registered.has(element)) {
-            registered.add(element)
-            observer.observe(element)
-          }
-        })
+    function observe(element: Element) {
+      if (element instanceof HTMLElement && element.matches(controls)) {
+        attached.add(element)
+        resize.observe(element)
+        schedule(element)
+      } else if (!registered.has(element)) {
+        registered.add(element)
+        observer.observe(element)
+      }
     }
-    register()
-    const mutation = new MutationObserver(register)
-    mutation.observe(root, { subtree: true, childList: true })
+    const selectors = reveal + ',' + controls
+    root.querySelectorAll(selectors).forEach(observe)
+    const mutation = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.type === 'attributes') {
+          const parent = record.target.parentElement
+          if (parent && attached.has(parent)) schedule(parent)
+          continue
+        }
+        for (const node of record.addedNodes) {
+          if (!(node instanceof HTMLElement) || node.closest('.recharts-wrapper')) continue
+          if (node.matches(selectors)) observe(node)
+          node.querySelectorAll(selectors).forEach(observe)
+        }
+      }
+      for (const el of attached)
+        if (!el.isConnected) {
+          resize.unobserve(el)
+          attached.delete(el)
+          pending.delete(el)
+        }
+    })
+    mutation.observe(root, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['aria-pressed'],
+    })
     return () => {
+      cancelAnimationFrame(indicatorFrame)
+      resize.disconnect()
+      attached.forEach((el) => el.removeAttribute('data-slide'))
       observer.disconnect()
       mutation.disconnect()
       animations.forEach((a) => a.cancel())

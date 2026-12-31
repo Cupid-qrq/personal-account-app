@@ -1,0 +1,479 @@
+.annual-section {
+  padding: 26px 0;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+.annual-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.year-warning {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 14px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bar-key i {
+  border: 0;
+  background: #698c7d;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.bar-key span + span i {
+  background: #c46a4b;
+}
+.year-canvas .recharts-bar-rectangle {
+  cursor: pointer;
+}
+.quarter-buttons {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 18px;
+}
+.quarter-buttons button {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.quarter-buttons span,
+.year-table-section > p,
+.map-foot,
+.year-calendar small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.quarter-buttons b {
+  font-weight: 550;
+}
+.quarter-buttons button:hover:enabled,
+.habit-items button:hover,
+.year-notes button:hover {
+  background: var(--hover);
+}
+.quarter-buttons button:disabled {
+  color: var(--muted);
+}
+.year-calendar .figure-heading {
+  margin-bottom: 14px;
+}
+.map-scroll,
+.year-table-wrap {
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.spend-map {
+  display: grid;
+  gap: 3px;
+  min-width: 680px;
+}
+.map-row {
+  display: grid;
+  grid-template-columns: 3em repeat(31, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+}
+.map-row span {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.map-row > span:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--background);
+  align-self: stretch;
+  padding-top: 1px;
+}
+.map-row button {
+  scroll-margin-inline: 48px 12px;
+}
+.map-row button,
+.map-row > i {
+  height: clamp(18px, 1.45vw, 23px);
+  background: var(--shade);
+  border-radius: 3px;
+  position: relative;
+  transition: scale 0.18s var(--curve);
+}
+.map-row > i {
+  border: 1px dotted #d2cec5;
+}
+.map-row button:focus-visible,
+.map-row button:hover {
+  outline: 1.5px solid var(--foreground);
+  outline-offset: 0;
+  scale: 1.12;
+  z-index: 1;
+}
+.map-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.map-foot span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.map-foot i {
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+}
+.year-calendar small {
+  display: block;
+  margin-top: 6px;
+}
+.annual-duo {
+  border-top: 0;
+  padding-top: 0;
+  gap: clamp(26px, 4vw, 58px);
+  border-bottom: 1px solid var(--border);
+}
+.annual-duo .annual-section {
+  border: 0;
+  padding-bottom: 26px;
+}
+.annual-section .figure-heading {
+  margin-bottom: 14px;
+}
+.annual-duo .entry-line {
+  grid-template-columns: auto minmax(0, 1fr) 70px max-content;
+  gap: 12px;
+}
+.annual-duo .entry-line > :is(.entry-class, svg) {
+  display: none;
+}
+.annual-duo .entry-line time {
+  font-size: 13px;
+}
+.habit-items button:not(.atlas-link) {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(40px, 0.85fr) max-content;
+  gap: 16px;
+  text-align: left;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 4px;
+  border-top: 1px solid #e5e1da;
+}
+.habit-items button > span:last-child {
+  text-align: right;
+}
+.habit-items b,
+.habit-items small {
+  display: block;
+  line-height: 1.5;
+}
+.habit-items b {
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.habit-items small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.habit-bar {
+  height: 5px;
+  background: #eeeae3;
+  border-radius: 8px;
+}
+.habit-bar i {
+  display: block;
+  border-radius: 8px;
+  height: 100%;
+  transition: width 0.35s var(--curve);
+}
+.habit-items .atlas-link {
+  margin-top: 8px;
+}
+.year-table-wrap {
+  margin-top: 22px;
+}
+.year-table {
+  width: 100%;
+  min-width: 680px;
+  text-align: right;
+  white-space: nowrap;
+}
+.year-table :is(td, th) {
+  border-bottom: 1px solid #e7e4dc;
+  padding: 12px 8px;
+  font-weight: 450;
+}
+.year-table thead th {
+  font-size: 13px;
+  color: var(--muted);
+  background: #f5f3ee;
+}
+.year-table th:not(thead th) {
+  text-align: left;
+  background: var(--background);
+}
+.year-table th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+}
+.year-table tr:hover > td {
+  background: #f5f2ed;
+}
+.year-table button,
+.year-notes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.year-table button:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.year-table .missing td {
+  text-align: left;
+  color: var(--muted);
+  font-size: 13px;
+}
+.year-table tfoot :is(th, td) {
+  font-weight: 650;
+}
+.year-notes button {
+  width: 100%;
+  padding: 12px 6px;
+  text-align: left;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.year-notes button b {
+  white-space: nowrap;
+}
+.year-notes button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.year-notes button svg {
+  margin-left: auto;
+}
+@media (max-width: 1080px) {
+  .habit-items button:not(.atlas-link) {
+    grid-template-columns: minmax(124px, 1fr) 0.4fr max-content;
+    gap: 10px;
+  }
+  .annual-duo .entry-line {
+    gap: 9px;
+  }
+  .annual-duo .entry-name small {
+    display: none;
+  }
+  .annual-duo .entry-line strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .annual-duo {
+    gap: 0;
+  }
+  .annual-duo .annual-section:first-child {
+    border-bottom: 1px solid var(--border);
+  }
+  .map-row button,
+  .map-row > i {
+    height: 22px;
+  }
+  .quarter-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0 0 10px;
+    padding-top: 8px;
+  }
+  .year-calendar .figure-heading {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .annual-section {
+    padding: 21px 0;
+  }
+}
+@media (max-width: 690px) {
+  .annual-duo .entry-line {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 2px 11px;
+  }
+  .annual-duo .entry-name small {
+    display: inline;
+  }
+  .map-foot {
+    font-size: 12px;
+  }
+  .habit-items button:not(.atlas-link) {
+    grid-template-columns: minmax(110px, 1fr) 0.5fr max-content;
+  }
+  .quarter-buttons button {
+    font-size: 13px;
+  }
+}
+
+.year-warning {
+  flex-wrap: wrap;
+}
+.year-warning button {
+  margin-left: auto;
+  color: var(--primary);
+}
+.opening-year {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--border);
+  padding: 24px 0;
+}
+.opening-year > section {
+  padding-right: 32px;
+  min-width: 0;
+}
+.opening-year > section + section {
+  border-left: 1px solid var(--border);
+  padding: 0 0 0 32px;
+}
+.opening-year .figure-heading span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.opening-days {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-block: 12px 18px;
+  color: var(--muted);
+}
+.opening-days b {
+  font: 550 32px var(--editorial);
+  color: var(--foreground);
+}
+.opening-calendar {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.opening-calendar > div {
+  text-align: center;
+}
+.opening-calendar span {
+  display: block;
+  background: #edeae4;
+  height: 13px;
+  margin-bottom: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.opening-calendar span[data-recorded='true'] {
+  background: #eedacc;
+}
+.opening-calendar i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  min-width: 2px;
+  transform-origin: left;
+}
+.opening-calendar span[data-recorded='false'] i {
+  display: none;
+}
+.opening-category {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 16px 0 4px;
+}
+.opening-category b {
+  font: 550 20px var(--editorial);
+}
+.opening-category:hover {
+  color: var(--primary);
+}
+.opening-category i {
+  grid-column: 1/-1;
+  height: 6px;
+  border-radius: 4px;
+  transform-origin: left;
+}
+.year-page[data-single='true'] .year-table tr.missing {
+  display: none;
+}
+.year-page .map-row button[data-current='true'] {
+  box-shadow:
+    0 0 0 1px var(--background),
+    0 0 0 2px #744128;
+  z-index: 1;
+}
+.spend-map {
+  padding: 3px;
+}
+.plot-key.net-key {
+  gap: 7px;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+.plot-key.net-key i {
+  border-color: var(--green);
+}
+[data-motion='full'] :is(.opening-category i, .opening-calendar i) {
+  animation: track-fill 0.7s var(--curve);
+}
+[data-motion='full'] .quarter-buttons button {
+  animation: journal-in 0.38s var(--curve) backwards;
+}
+[data-motion='full'] .quarter-buttons button:nth-child(2) {
+  animation-delay: 35ms;
+}
+[data-motion='full'] .quarter-buttons button:nth-child(3) {
+  animation-delay: 70ms;
+}
+[data-motion='full'] .quarter-buttons button:nth-child(4) {
+  animation-delay: 105ms;
+}
+@media (max-width: 760px) {
+  .opening-year {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px 0;
+    gap: 20px;
+  }
+  .opening-year > section {
+    padding: 0;
+  }
+  .opening-year > section + section {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+    padding: 18px 0 0;
+  }
+  .year-warning {
+    font-size: 12px;
+  }
+  .year-warning .atlas-link {
+    margin-left: 23px;
+  }
+}

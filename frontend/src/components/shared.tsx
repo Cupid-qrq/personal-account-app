@@ -7,6 +7,25 @@ import {
   AlertCircle,
   Inbox,
   Loader2,
+  Coffee,
+  Bike,
+  TrainFront,
+  Bus,
+  GraduationCap,
+  Dumbbell,
+  PartyPopper,
+  Gift,
+  Stethoscope,
+  ShoppingCart,
+  CupSoda,
+  WalletCards,
+  BriefcaseBusiness,
+  ShowerHead,
+  Smartphone,
+  Sandwich,
+  Soup,
+  Gamepad2,
+  type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,20 +36,62 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { categoryColor } from '@/lib/format'
-export function CategoryIcon({ name, income = false }: { name: string; income?: boolean }) {
-  const Icon = income
-    ? ArrowDownLeft
-    : name === '餐饮'
-      ? Utensils
-      : name === '购物'
-        ? ShoppingBag
-        : name === '日常'
-          ? BookOpen
-          : Shapes
+const iconByName: Record<string, LucideIcon> = {
+  咖啡: Coffee,
+  外卖: Bike,
+  交通: TrainFront,
+  通勤: Bus,
+  学习: GraduationCap,
+  运动: Dumbbell,
+  聚餐: PartyPopper,
+  红包: Gift,
+  医疗: Stethoscope,
+  日用品: ShoppingCart,
+  饮品: CupSoda,
+  生活费: WalletCards,
+  工资: BriefcaseBusiness,
+  洗澡: ShowerHead,
+  话费网费: Smartphone,
+  零食: Sandwich,
+  校园卡: Soup,
+  娱乐: Gamepad2,
+}
+export function CategoryIcon({
+  name,
+  income = false,
+  subcategory,
+}: {
+  name: string
+  income?: boolean
+  subcategory?: string
+}) {
+  const symbol = income ? name : subcategory || ''
+  const Icon = Object.hasOwn(iconByName, symbol)
+    ? iconByName[symbol]
+    : income
+      ? ArrowDownLeft
+      : name === '餐饮'
+        ? Utensils
+        : name === '购物'
+          ? ShoppingBag
+          : name === '日常'
+            ? BookOpen
+            : Shapes
   return (
     <span
       className="category-icon"
-      style={{ color: categoryColor(name), backgroundColor: `${categoryColor(name)}12` }}
+      style={{
+        color: income
+          ? 'var(--green)'
+          : name === '餐饮'
+            ? '#916222'
+            : name === '日常'
+              ? 'var(--primary)'
+              : name === '购物'
+                ? '#426858'
+                : '#555e69',
+        backgroundColor: `${categoryColor(name)}26`,
+      }}
     >
       <Icon aria-hidden="true" size={17} />
     </span>

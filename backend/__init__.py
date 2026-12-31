@@ -1,2 +1,1 @@
 """Ledger Atlas backend package."""
-

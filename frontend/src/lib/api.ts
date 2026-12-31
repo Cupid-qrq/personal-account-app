@@ -1,3 +1,11 @@
+export class ApiError extends Error {
+  status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response
   try {
@@ -8,13 +16,14 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   }
   const data = await response.json().catch(() => null)
   if (!response.ok) {
+    if (response.status === 403) window.dispatchEvent(new Event('atlas-permission-changed'))
     const detail =
       typeof data?.detail === 'string'
         ? data.detail
         : response.status === 401
           ? '管理令牌不正确，请重新输入。'
           : `请求失败（${response.status}），请稍后重试。`
-    throw new Error(detail)
+    throw new ApiError(detail, response.status)
   }
   return data as T
 }

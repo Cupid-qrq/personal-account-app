@@ -1,82 +1,73 @@
-# Ledger Atlas
+# Ledger Atlas 4.1
 
-个人生活账本。把每月的 CSV / Excel 原始记录整理成清楚的收支、分类与生活节奏，方便自己与家人阅读。
+在本机记账、查账和回顾一年。Windows 桌面版、React 界面和 FastAPI 服务共用一个账本。钱迹 CSV、XLSX、XLS 文件可先预览再合并，账单变更可以追溯到原记录。
 
-当前版本 **3.2**：React + TypeScript + Vite + shadcn/ui 前端，FastAPI 数据服务。保留暖纸色、陶土色与青灰色的文档式布局，加入原生滚动纸页展开、可反复触发的弹簧倾斜与磁吸操作；桌面侧栏、手机底部导航。Streamlit 和上一版原生 JavaScript 前端已移除，旧实现只保留在 Git 历史。
+![四季画册中的秋季版画，山间列车](frontend/public/assets/editions/autumn.webp)
 
-## 已实现
+[桌面版使用与迁移](docs/桌面版使用.md) · [统计口径与接口](docs/架构说明.md) · [设计系统](docs/设计系统.md) · [插画制作](docs/插画制作.md)
 
-- **月度总览**：收入、支出、结余、日均支出、月度 / 年度图表、分类占比、预算和近期账单。
-- **消费分析**：分类排行、星期分布、消费日历、二级分类。点击分类或日期可直接查看对应明细。
-- **账单明细**：搜索、分类 / 收支 / 日期 / 二级分类筛选、排序、分页、详情抽屉、CSV 导出；筛选与月份保留在 URL。
-- **数据管理**：原始文件、完整性信息、SHA-256；导入先校验预览，再确认更新。按字符串 ID 合并，更正日期也能更新同一记录。
-- **真实交互**：服务端保存预算、错误重试、空状态、键盘选择与弹窗焦点管理、图表数据表、月报 CSV / 打印 PDF。
-- **月度手记与月结**：共享保存每月说明，打印月报包含手记；自动判断 / 仍在记录 / 已完成月结实际参与日均与可比区间计算。
-- **导入差异**：预览分别统计新增、内容变更、保持不变，并显示最多 20 条变更记录的字段前后值。
-- **动态阅读**：ScrollTimeline 驱动纸页展开和回收；纸卡弹簧 3D 倾斜、暖光与边线反馈、磁吸手记操作、账单行轻抬、链接下划线、列表错峰入场与加载扫光。右上角可减少动态效果，也自动尊重系统设置。
+## 打开账本
 
-仓库当前数据为 387 条唯一记录、2026 年 1–10 月。十月只收录至 9 日，因此按九月 1–9 日比较，不与九月整月直接计算环比。
+- **本机升级**　完全退出旧程序，打开 `release/LedgerAtlas/LedgerAtlas.exe`。保留原来的 `data/` 和同级账号文件，已有账本无需重新导入。
+- **便携版**　解压完整的 Windows x64 发行包，双击 `LedgerAtlas/LedgerAtlas.exe`。需要 Windows 10/11、Edge WebView2 和非 C 盘的数据目录。独立安装时选新建账本或迁移已有账本。
+- **从源码启动**　在非 C 盘检出仓库，准备 Python 3.13、Node.js 24 和 npm。在项目根目录的 PowerShell 中运行 `.\scripts\run_app.ps1`。首次启动会创建本地虚拟环境、安装依赖并构建界面。
+- **日常使用**　默认以家人身份浏览。点击「记一笔」或「导入账单」，按提示设置或登录 Cupid 管理员。账户菜单可修改密码、退出管理身份。
 
-## 本地运行
+> **旧版仓库升级提醒**　从曾经跟踪账本文件的旧版本更新之前，请先退出应用，将 `data/`、同级的 `data.accounts.json` 和 `data.desktop-state.json` 完整备份到仓库之外，并确认备份可用。拉取更新可能移除旧版曾经跟踪的文件。当前版本的源码和新发行包均不附带账本。Git 历史仍然包含旧版本的内容。
 
-环境：Python 3.11+、Node.js 22.12+（建议 24）、npm，以及运行浏览器验收所需的 Chrome。
+## 4.1 的工作区
 
-Windows 一键安装、构建、整理数据并启动：
+| 页面 | 可以直接做的事 |
+| --- | --- |
+| 月度总览 | 点击插画翻阅四季。月初记录较少时参考近半年，随时在每日与累计之间切换。设置月预算、分配分类额度、沿用上月计划，写下月度手记。 |
+| 账单明细 | 组合筛选日期、星期、金额、分类、收支和标签，按日折叠账单。连续翻看详情、复用一笔记录、用算式填写金额、批量预览并整理支出分类。 |
+| 消费分析 | 按星期查看总额和日均，追踪分类金额与笔数，对照两个月的同一时段或全部记录，在年度记录中筛出超预算月份。 |
+| 年度回顾 | 按月、按季查看收支和累计结余，逐日查看全年支出。点图表和日历回到账单，返回时保留先前的选项。 |
+| 数据管理 | 查看年度归档和月度笔数，找出缺少二级分类或带标签的账单。管理员可核对导入差异、备份、预览和恢复历史版本。 |
 
-```powershell
-.\scripts\run_app.ps1
-```
+按 `?` 查看键盘操作。`Ctrl K` 跨月搜索，`/` 聚焦搜索，`N` 新建账单，`[` 和 `]` 切换有记录的月份或年份。点击动效按钮可以减弱动态效果，系统设置优先。月报和年报均支持 PDF、PNG、CSV。
 
-或者手动运行：
+## 项目结构
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-npm ci --prefix frontend
-npm run build --prefix frontend
-.\.venv\Scripts\python.exe scripts\rebuild_atlas.py
-.\.venv\Scripts\python.exe server.py
-```
+| 路径 | 用途 |
+| --- | --- |
+| `backend/`、`frontend/` | 数据接口、分析、报表、React 源码和本地字体插画 |
+| `desktop.py`、`LedgerAtlas.spec`、`desktop-assets/` | WebView2 窗口、PyInstaller 构建和应用图标 |
+| `scripts/`、`tests/`、`.github/workflows/` | 数据校验、备份、基准测试、浏览器回归和持续集成 |
+| `data/`、`*.accounts.json`、`*.desktop-state.json` | 本机来源文件、数据库、归档、设置、凭据和启动登记 |
+| `backups/`、`导出月报/` | 本机备份和导出的报表，可能包含私人信息 |
+| `release/`、`archive/` | 当前程序、便携包与旧版回退包 |
+| `output/`、`.runtime/` | 构建中间件、测试结果和运行日志 |
 
-打开 [本地账本](http://localhost:8000)。FastAPI 同时提供编译后的页面与 API，只需要一个服务端口。`server.py` 监听 `0.0.0.0:8000`，同一局域网的家人可通过电脑的局域网 IP 访问。
+## 开发与验证
 
-开发时保持 Python 服务运行，另开终端执行 `npm run dev --prefix frontend`，访问 `http://127.0.0.1:5173`；Vite 将 `/api` 代理到端口 8000。
-
-## 数据与部署
-
-原始来源放在 `data/origin/`；支持 CSV、XLSX、XLS。界面上传限制 10 MB；必需列为 `ID、时间、分类、类型、金额`。更正文件使用相同 ID 重新导入。系统保留来源文件，生成 CSV、SQLite、月度归档与数据清单。预算、月度手记和月结状态保存在 `data/settings.json`，不提交 Git。
-
-推荐 NAS / 小型服务器单实例部署，或使用仓库的多阶段 `Dockerfile`。容器不包含个人数据，需要把数据目录挂载到 `/app/data`，并给予容器用户 UID 10001 写权限。
-
-```sh
-docker build -t ledger-atlas .
-docker run --rm -p 8000:8000 -v /absolute/ledger-data:/app/data -e LEDGER_ADMIN_TOKEN=your-token ledger-atlas
-```
-
-`LEDGER_ADMIN_TOKEN` 保护导入、预算和月度手记修改；它不是阅读权限认证。若需公网家庭共享，应在反向代理层加访问认证及 HTTPS。当前没有发布到公网。GitHub 用于代码托管和 CI；GitHub Pages 不能单独承载此应用的数据写入与上传。
-
-## 验证
+桌面构建使用 `requirements-desktop-lock.txt` 和 `frontend/package-lock.json`。使用 `-Stage` 将候选版放入 `output/candidate`，不会替换已安装的程序。仅在依赖已安装且锁文件未变化时使用 `-SkipInstall`。
 
 ```powershell
-python -m pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v
-python scripts\validate_atlas.py
+.\scripts\build_desktop.ps1 -Stage
+$python = '.\.venv-desktop\Scripts\python.exe'
+& $python -m pip install -r requirements-dev.txt
+& $python -m ruff check app.py desktop.py server.py backend scripts tests
+& $python -m ruff format --check app.py desktop.py server.py backend scripts tests
+& $python -m unittest discover -s tests -q
 npm run format:check --prefix frontend
 npm run build --prefix frontend
-# 保持 http://127.0.0.1:8000 运行
-npm run qa:chrome --prefix frontend
-npm run qa:motion --prefix frontend
-npm run qa:reduced --prefix frontend
+node --test tests/amount.test.mjs
+& $python scripts/qa_sandbox.py --suite experience
+& $python scripts/qa_sandbox.py --suite family
 ```
 
-浏览器脚本通过真实 Chrome DevTools MCP 驱动 Chrome，覆盖响应式布局、图表、无障碍和主要交互；`qa:motion` 验证真实鼠标反复悬停、最终形变、滚动回放和新增业务，`qa:reduced` 启动真正启用系统减少动态效果的 Chrome 实例。3.2 的截图、原始 MCP 记录与 JSON 结果保存在本地 `output/qa-v3.2/`，不提交含个人账单的截图。预算与手记验收会暂时保存测试值并还原原值；导入浏览器验收只做预览，实际写入测试使用临时账本。
+浏览器回归使用本机 Chrome。每套测试创建独立的临时账本，在本机随机端口运行，完成后关闭。`scripts/benchmark_atlas.py` 仅用合成记录计时。持续集成还会用合成来源重建并校验归档，详见[完整流程](.github/workflows/ci.yml)。
 
-## 文档
+用一个新的目录验证候选程序，检查身份、权限和静态资源。有账单的库还会校验月报、年报的 PDF 与 PNG。
 
-- [总体规划](docs/总体规划.md)：产品范围、已交付阶段、下一阶段及验收标准。
-- [设计系统](docs/设计系统.md)：视觉、组件与交互规范。
-- [动效与月度手记规划](docs/动效与月度手记规划.md)：3.1 创意方向、交互规则及验收条件。
-- [交互动效规划](docs/交互动效规划-3.2.md)：3.2 持续交互、滚动编排与文案清理；[本轮验收](docs/验收记录-3.2.md)。
-- [架构说明](docs/架构说明.md)：数据契约、API、持久化与部署边界。
-- [验收记录](docs/验收记录.md)：实际执行结果与视觉迭代证据。
-- [开发上下文](docs/context_compact.md)：后续维护入口；[迭代日志](docs/迭代日志.md) 记录版本变化。
+```powershell
+$probe = Join-Path $PWD ('output\smoke-' + [guid]::NewGuid().ToString('N'))
+$process = Start-Process -FilePath .\output\candidate\LedgerAtlas\LedgerAtlas.exe -ArgumentList @('--smoke-test','--new-ledger','--data-dir',('"' + $probe + '\data"')) -WindowStyle Hidden -PassThru -Wait
+if ($process.ExitCode) { throw '桌面自检失败' }
+Get-Content -LiteralPath "$probe\.runtime\desktop-smoke.json"
+```
+
+完全退出程序，保留旧版回退包，将验证后的候选目录放到 `release/LedgerAtlas`，运行 `& $python scripts/package_desktop.py`。脚本会校验文件、移除本机路径绑定、写入说明和 SHA-256 校验文件，已有 ZIP 不会被覆盖。
+
+Linux 使用 `LEDGER_DATA_DIR` 指定可写目录。Docker 的默认路径是 `/app/data`。单独持久化同级账号文件，只在可信的本机环境开放服务。

@@ -14,9 +14,49 @@ import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Textarea } from './ui/textarea'
 import { Choice } from './shared'
-import { monthLabel } from '@/lib/format'
+import { monthLabel, money } from '@/lib/format'
 import { request } from '@/lib/api'
 import type { MonthReview, Summary } from '@/lib/types'
+import { useIdentity } from '@/lib/auth'
+import { AdminSessionNotice } from './account-menu'
+
+export function MonthReviewPreview({ data, onClose }: { data: Summary; onClose: () => void }) {
+  return (
+    <Dialog open onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="review-dialog">
+        <DialogHeader>
+          <DialogTitle>月度手记</DialogTitle>
+          <DialogDescription>{monthLabel(data.month || '')} · 家人只读</DialogDescription>
+        </DialogHeader>
+        <div className="note-summary">
+          <span>
+            支出<b className="expense">{money(data.metrics.expense)}</b>
+          </span>
+          <span>
+            收入<b className="income">{money(data.metrics.income)}</b>
+          </span>
+          <span>
+            结余<b>{money(data.metrics.balance)}</b>
+          </span>
+        </div>
+        <p className="review-readonly">{data.review?.note || '本月暂无手记。'}</p>
+        <p className="quiet-note">
+          {data.metrics.records} 笔账单 · 月结状态为
+          {data.review?.status === 'closed'
+            ? '已完成月结'
+            : data.review?.status === 'in_progress'
+              ? '仍在记录'
+              : '自动判断'}
+        </p>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            关闭手记
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
 
 export function MonthReviewDialog({
   data,
@@ -28,6 +68,7 @@ export function MonthReviewDialog({
   onClose: () => void
 }) {
   const initial = data.review || { note: '', status: 'auto' }
+  const { isAdmin } = useIdentity()
   const [note, setNote] = useState(initial.note),
     [status, setStatus] = useState<MonthReview['status']>(initial.status)
   const [token, setToken] = useState(''),
@@ -64,6 +105,7 @@ export function MonthReviewDialog({
     else onClose()
   }
   async function save() {
+    if (!isAdmin || busy) return
     setBusy(true)
     setError('')
     try {
@@ -73,7 +115,9 @@ export function MonthReviewDialog({
         body: JSON.stringify({ note, status }),
       })
       await qc.invalidateQueries({ queryKey: ['summary'] })
+      await qc.invalidateQueries({ queryKey: ['annual'] })
       await qc.invalidateQueries({ queryKey: ['patterns'] })
+      await qc.invalidateQueries({ queryKey: ['comparison'] })
       toast.success('月度手记已保存')
       onClose()
     } catch (err) {
@@ -126,6 +170,7 @@ export function MonthReviewDialog({
               save()
             }}
           >
+            <AdminSessionNotice />
             <label className="field-label" htmlFor="month-note">
               <NotebookPen size={14} aria-hidden="true" />
               本月手记
@@ -140,7 +185,7 @@ export function MonthReviewDialog({
               disabled={busy}
               rows={5}
               autoComplete="off"
-              placeholder="例如：这个月添置了学习用品，和朋友一起参加了运动会…"
+              placeholder="这个月有哪些值得记下的事？"
               aria-describedby="note-hint"
             />
             <div className="note-field-footer" id="note-hint">
@@ -164,7 +209,7 @@ export function MonthReviewDialog({
             />
             <p className="field-hint status-explanation">
               {status === 'closed'
-                ? '表示你已核对该月账单。日均按整月自然日计算，环比使用上月整月；之后仍可改回。'
+                ? '日均按整月自然日计算，环比使用上月整月。之后仍可修改账单和月结状态。'
                 : status === 'in_progress'
                   ? '按月初至最后记账日计算日均，与上月同日区间比较。适用于尚未补齐的历史月份。'
                   : '最新月份按最后记账日判断覆盖范围，历史月份默认按整月。'}
@@ -196,7 +241,7 @@ export function MonthReviewDialog({
               <Button type="button" variant="ghost" disabled={busy} onClick={close}>
                 取消
               </Button>
-              <Button type="submit" disabled={busy}>
+              <Button type="submit" disabled={busy || !isAdmin}>
                 {busy ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
                 {busy ? '保存中…' : '保存月度手记'}
               </Button>

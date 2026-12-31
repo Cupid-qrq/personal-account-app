@@ -1,0 +1,9 @@
+target-version = "py313"
+line-length = 104
+extend-exclude = ["archive", "release", "output", "backups", "data", ".venv-desktop"]
+
+[lint]
+select = ["E9", "F", "I"]
+
+[format]
+quote-style = "preserve"

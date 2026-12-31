@@ -8,6 +8,10 @@ __pycache__/
 
 # Virtual environments
 .venv/
+.venv-desktop/
+.codex/
+*.accounts.json
+*.accounts.tmp
 venv/
 env/
 
@@ -15,6 +19,7 @@ env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+*.spec.tmp
 .coverage
 coverage.xml
 htmlcov/
@@ -31,22 +36,40 @@ Thumbs.db
 logs/
 *.log
 
-# Temporary data and previews
-data/processed_atlas/*.tmp
-data/origin/*.bak
-data/origin/*.tmp
+# Temporary previews
 .playwright-cli/
-output/playwright/
 
 # Claude Code local settings
 .claude/
 
-# Frontend dependencies, local design skills and generated verification artifacts
+# Frontend dependencies and local design tools
 node_modules/
 frontend/dist/
 *.tsbuildinfo
 .agents/
 skills-lock.json
+
+# Local builds, exports and private ledger storage
 output/
-data/settings.json
-data/settings.tmp
+release/
+archive/
+backups/
+.runtime/
+导出月报/
+data/
+docs/界面预览/
+docs/history/
+*.accounts.json.tmp
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.desktop-state.tmp
+*.desktop.lock
+*.desktop-state.json
+*.sqlite3
+*.db
+*.xlsx
+*.xls
+*.csv
+*.zip
+*.zip.sha256

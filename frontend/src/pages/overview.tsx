@@ -1,18 +1,21 @@
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  ArrowRight,
-  SlidersHorizontal,
-  Info,
-  CalendarDays,
-  Target,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { CashChart, CategoryChart } from '@/components/charts'
-import { CategoryIcon } from '@/components/shared'
-import { dayLabel, money } from '@/lib/format'
-import type { Summary, Transaction } from '@/lib/types'
-import { MonthNote } from '@/components/chapter'
+import { ArrowUpRight, ArrowRight, Pencil, TrendingDown, TrendingUp } from 'lucide-react'
+import { useIdentity } from '@/lib/auth'
+import { dayLabel, money, percent } from '@/lib/format'
+import type { OpenLedger, Summary, Transaction } from '@/lib/types'
+import { CashChart, CategoryChart } from '@/components/flow-chart'
+import { EntryList } from '@/components/entry-list'
+import { Metric } from '@/components/metric'
+import { BudgetProgress } from '@/components/budget'
+
+type Props = {
+  data: Summary
+  onLedger: OpenLedger
+  onDetail: (row: Transaction) => void
+  onBudget: () => void
+  onReview: () => void
+  onAnalysis: () => void
+  onAnnual: () => void
+}
 
 export default function Overview({
   data,
@@ -20,181 +23,152 @@ export default function Overview({
   onDetail,
   onBudget,
   onReview,
-}: {
-  data: Summary
-  onLedger: (category?: string, date?: string) => void
-  onDetail: (row: Transaction) => void
-  onBudget: () => void
-  onReview: () => void
-}) {
-  const m = data.metrics
+  onAnalysis,
+  onAnnual,
+}: Props) {
+  const { isAdmin } = useIdentity()
+  const { metrics: m, coverage, comparison } = data
   const change = m.expense_change
-  const rate = data.budget ? (m.expense / data.budget) * 100 : 0
+  const budget = data.budget || 0
+  const used = budget > 0 ? (100 * m.expense) / budget : 0
+  const left = Number((budget - m.expense).toFixed(2))
+  const peak = data.daily.reduce((a, b) => (a.amount >= b.amount ? a : b), data.daily[0])
+  const note = data.review?.note
   return (
-    <>
-      <section id="monthly-details" className="money-summary" aria-label="本月收支摘要">
-        <div className="primary-amount">
-          <div className="metric-label">
-            <span className="small-mark expense-dot" />
-            本月支出<span className="metric-unit">CNY</span>
-          </div>
-          <div className="hero-number">{money(m.expense)}</div>
-          <div className="comparison">
-            {change !== null ? (
-              <>
-                <span className={change <= 0 ? 'good change-pill' : 'warm change-pill'}>
-                  {change <= 0 ? <ArrowDownRight size={13} /> : <ArrowUpRight size={13} />}{' '}
-                  {Math.abs(change).toFixed(1)}%
-                </span>
-                <span>较上月{data.coverage?.is_partial ? '同期' : ''}</span>
-              </>
-            ) : (
-              <span>暂无可比的上月记录</span>
-            )}
-          </div>
-        </div>
-        <div className="secondary-metrics">
-          <div>
-            <span className="metric-label">
-              本月收入 <ArrowDownRight size={14} />
+    <div className="monthly-page">
+      <div className="money-summary" key={data.month}>
+        <Metric
+          label="本月支出"
+          tone="expense"
+          value={m.expense}
+          onClick={() => onLedger({ type: '支出' })}
+        >
+          {change === null ? (
+            m.expense_count + ' 笔支出'
+          ) : (
+            <span
+              title={
+                '上月' +
+                (comparison?.partial ? '同期' : '') +
+                '支出 ' +
+                money(comparison?.expense || 0)
+              }
+            >
+              {change < 0 ? (
+                <TrendingDown size={15} />
+              ) : change > 0 ? (
+                <TrendingUp size={15} />
+              ) : null}
+              较上月{coverage?.is_partial ? '同期' : ''}
+              {change === 0 ? '持平' : (change > 0 ? '增加 ' : '减少 ') + percent(Math.abs(change))}
             </span>
-            <strong>{money(m.income)}</strong>
-            <small>{data.month ? `${Number(data.month.slice(-2))} 月到账合计` : '到账合计'}</small>
-          </div>
-          <div>
-            <span className="metric-label">
-              本月结余 <ArrowUpRight size={14} />
-            </span>
-            <strong className={m.balance >= 0 ? 'good' : 'warm'}>{money(m.balance)}</strong>
-            <small>收入 − 支出</small>
-          </div>
-          <div>
-            <span className="metric-label">
-              日均支出 <CalendarDays size={14} />
-            </span>
-            <strong>{money(m.daily_average)}</strong>
-            <small>按 {data.coverage?.observed_days || 0} 个自然日计算</small>
-          </div>
-        </div>
-      </section>
-      <div className="coverage-note">
-        <Info size={14} />
-        <span>
-          {data.review?.status === 'closed'
-            ? '你已确认完成本月月结。日均和环比均按整月计算。'
-            : data.coverage?.is_partial
-              ? `本月账单收录至 ${dayLabel(data.coverage.last_date)}，尚非整月；环比按上月同期比较。`
-              : '按已导入账单汇总，未记账的消费不包含在统计中。'}
-        </span>
+          )}
+        </Metric>
+        <Metric
+          label="本月收入"
+          tone="income"
+          value={m.income}
+          onClick={() => onLedger({ type: '收入' })}
+        >
+          {m.income_count} 笔收入
+        </Metric>
+        <Metric label="本月结余" value={m.balance} onClick={() => onLedger()}>
+          {m.income ? '结余率 ' + percent(m.saving_rate) : '本月暂无收入'}
+        </Metric>
+        <Metric
+          label={left < 0 ? '超出预算' : '预算剩余'}
+          value={Math.abs(left)}
+          tone={left < 0 ? 'expense' : undefined}
+          onClick={isAdmin ? onBudget : undefined}
+          icon={isAdmin ? <Pencil size={14} /> : null}
+          accessible={isAdmin ? '调整预算' : undefined}
+        >
+          <span className="meter">
+            <i style={{ width: Math.max(0, Math.min(100, used)) + '%' }} />
+          </span>
+          <span>
+            已用 {percent(used)}
+            <span className="budget-base"> / {money(budget)}</span>
+          </span>
+        </Metric>
       </div>
       <div className="overview-charts">
-        <CashChart data={data} />
-        <CategoryChart data={data} onCategory={(name) => onLedger(name)} />
+        <CashChart data={data} onLedger={onLedger} />
+        <CategoryChart data={data} onAnalysis={onAnalysis} onLedger={onLedger} />
       </div>
-      <section className="budget-strip">
-        <div className="budget-title">
-          <Target size={18} />
-          <div>
-            <h2>月度预算</h2>
-            <p>{data.budget ? `本月预算 ${money(data.budget)}` : '设置支出上限，查看剩余额度。'}</p>
-          </div>
+      <section className="recent-block">
+        <div className="figure-heading">
+          <h2>近期账单</h2>
+          <button className="atlas-link" onClick={() => onLedger()}>
+            查看全部
+            <ArrowUpRight size={15} />
+          </button>
         </div>
-        <div className="budget-progress">
-          {data.budget ? (
-            <>
-              <div>
-                <span>
-                  {rate > 100
-                    ? `已超出 ${money(m.expense - data.budget)}`
-                    : `剩余 ${money(data.budget - m.expense)}`}
-                </span>
-                <b>{rate.toFixed(1)}%</b>
-              </div>
-              <div
-                className="progress-track"
-                role="progressbar"
-                aria-label="月度预算使用比例"
-                aria-valuenow={Math.round(Math.min(rate, 100))}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuetext={`已使用 ${rate.toFixed(1)}%`}
-              >
-                <i
-                  style={{
-                    width: `${Math.min(rate, 100)}%`,
-                    background: rate > 100 ? '#ad563d' : '#496f68',
-                  }}
-                />
-              </div>
-            </>
-          ) : (
-            <span className="budget-empty">尚未设置预算</span>
-          )}
-        </div>
-        <Button variant="outline" onClick={onBudget}>
-          <SlidersHorizontal size={14} />
-          {data.budget ? '调整预算' : '设置预算'}
-        </Button>
+        <EntryList rows={data.recent.slice(0, 6)} onDetail={onDetail} />
       </section>
-      <div className="overview-bottom">
+      <BudgetProgress data={data} onEdit={isAdmin ? onBudget : undefined} onLedger={onLedger} />
+      <div className="monthly-leaves">
         <section>
-          <div className="panel-heading">
+          <div className="figure-heading">
+            <h2>本月小结</h2>
+            <button className="atlas-link" onClick={onAnnual}>
+              年度回顾
+              <ArrowRight size={15} />
+            </button>
+          </div>
+          <dl className="short-facts">
             <div>
-              <h2>近期账单</h2>
+              <dt>日均支出</dt>
+              <dd>{money(m.daily_average)}</dd>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => onLedger()}>
-              全部账单 <ArrowRight size={14} />
-            </Button>
-          </div>
-          <div className="recent-transactions">
-            {data.recent.slice(0, 5).map((row) => (
-              <button key={row.id} onClick={() => onDetail(row)} className="transaction-preview">
-                <CategoryIcon name={row.category} income={row.type === '收入'} />
-                <span className="transaction-description">
-                  <strong>
-                    {row.note && row.note !== '无备注'
-                      ? row.note
-                      : row.subcategory !== '未分类'
-                        ? row.subcategory
-                        : row.category}
-                  </strong>
-                  <small>
-                    {dayLabel(row.date)} · {row.category}
-                  </small>
-                </span>
-                <span
-                  className={row.type === '收入' ? 'transaction-value good' : 'transaction-value'}
-                >
-                  {row.type === '收入' ? '+' : '−'}
-                  {money(row.amount)}
-                </span>
-                <ArrowRight size={14} className="row-arrow" />
-              </button>
-            ))}
-          </div>
-        </section>
-        <section className="observations">
-          <div className="panel-heading">
             <div>
-              <h2>账本里的小发现</h2>
-              <p>基于当前月份的真实记录</p>
+              <dt>单笔支出中位数</dt>
+              <dd>{m.median == null ? '—' : money(m.median)}</dd>
             </div>
-            <span className="editorial-asterisk" aria-hidden="true">
-              ✳
-            </span>
-          </div>
-          {data.insights.map((item, i) => (
-            <div className="observation" key={item.title}>
-              <span className="observation-index">0{i + 1}</span>
+            <div>
+              <dt>有支出的天数</dt>
+              <dd>
+                {m.expense_days} / {coverage?.observed_days} 天
+              </dd>
+            </div>
+            {peak?.amount > 0 && (
               <div>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
+                <dt>支出最高的一天</dt>
+                <dd>
+                  <button onClick={() => onLedger({ date: peak.date, type: '支出' })}>
+                    {dayLabel(peak.date)} · {money(peak.amount)}
+                    <ArrowUpRight size={14} />
+                  </button>
+                </dd>
               </div>
-            </div>
-          ))}
+            )}
+          </dl>
+        </section>
+        <section className="month-note-panel">
+          <div className="figure-heading">
+            <h2>月度手记</h2>
+            <button className="atlas-link" onClick={onReview}>
+              {isAdmin ? '编辑手记' : '查看手记'}
+              <ArrowUpRight size={15} />
+            </button>
+          </div>
+          {note ? (
+            <p className="note-body">{note}</p>
+          ) : (
+            <p className="note-blank">
+              {isAdmin ? '这个月有什么值得记下的？' : '本月还没有手记。'}
+            </p>
+          )}
+          <small>
+            {data.review?.status === 'closed'
+              ? '已完成月结'
+              : coverage?.is_partial
+                ? '仍在记录'
+                : '整月统计'}{' '}
+            · {m.records} 笔账单
+          </small>
         </section>
       </div>
-      <MonthNote data={data} onEdit={onReview} />
-    </>
+    </div>
   )
 }

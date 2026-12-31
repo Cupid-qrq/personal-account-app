@@ -11,6 +11,7 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ backend/
+COPY scripts/backup_atlas.py scripts/backup_atlas.py
 COPY app.py server.py ./
 COPY --from=web /web/dist/ frontend/dist/
 RUN mkdir -p /app/data && useradd --uid 10001 --create-home ledger && chown -R ledger:ledger /app
