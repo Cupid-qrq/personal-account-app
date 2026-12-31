@@ -93,6 +93,7 @@ export async function browserChecks(suite) {
       await until(
         `(()=>document.querySelector('.account-trigger.compact')?.textContent.includes('Cupid'))`,
       )
+    await evaluate('async()=>{await document.fonts.ready;return true}')
   }
   async function check(name, fn) {
     try {
@@ -102,6 +103,14 @@ export async function browserChecks(suite) {
     } catch (e) {
       results.push({ name, pass: false, error: e.message })
       console.log('FAIL ' + name + ': ' + e.message)
+      if (process.env.GITHUB_ACTIONS === 'true') {
+        const message = String(e.message)
+          .slice(0, 1200)
+          .replaceAll('%', '%25')
+          .replaceAll('\r', '%0D')
+          .replaceAll('\n', '%0A')
+        console.log(`::error title=${suite} browser check::${name} — ${message}`)
+      }
     }
   }
   function assert(value, message) {

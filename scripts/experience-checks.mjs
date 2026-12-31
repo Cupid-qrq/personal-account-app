@@ -53,6 +53,7 @@ try {
   await check('header search keeps filters and focuses input', async () => {
     await click('button', '搜索账单')
     await ready('input[name=search]')
+    await until(`()=>document.activeElement===document.querySelector('input[name=search]')`)
     assert(
       await evaluate(
         `()=>new URLSearchParams(location.search).get('type')==='收入'&&document.activeElement===document.querySelector('input[name=search]')`,
@@ -69,15 +70,16 @@ try {
   })
   await check('detail closing restores row focus', async () => {
     await go('?view=ledger', '.record-name')
-    const id = await evaluate(`()=>document.querySelector('.record-name').textContent`)
-    await evaluate(`()=>{window.__qaReturn=document.querySelector('.record-name');return true}`)
     const snap = text(await call('take_snapshot'))
     const l = snap.split('\n').find((l) => l.includes(' button "') && l.includes('生活费'))
     await call('click', { uid: l.match(/uid=(\S+)/)[1] })
     await ready('[role=dialog]')
     await call('press_key', { key: 'Escape' })
+    await until(
+      `()=>!document.querySelector('[role=dialog]') && document.activeElement?.classList.contains('record-name')`,
+    )
     assert(
-      await evaluate(`()=>document.activeElement?.classList.contains('record-name')`),
+      await evaluate(`()=>document.activeElement.textContent.includes('生活费')`),
       'focus not restored to record',
     )
   })

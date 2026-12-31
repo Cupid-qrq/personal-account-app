@@ -7,14 +7,17 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
           cache: pip
@@ -31,7 +34,13 @@ jobs:
           export LEDGER_DATA_DIR="$RUNNER_TEMP/ledger-validation"
           python -c "import os; from pathlib import Path; from tests.test_atlas import CSV; p=Path(os.environ['LEDGER_DATA_DIR'])/'origin'; p.mkdir(parents=True); (p/'seed.csv').write_text(CSV,encoding='utf-8')"
           python scripts/rebuild_atlas.py && python scripts/validate_atlas.py
+      - name: Make the bundled Chinese font available to headless Chrome
+        id: browser
+        run: |
+          install -Dm644 backend/assets/NotoSansSC-Regular.ttf "$HOME/.local/share/fonts/NotoSansSC-Regular.ttf"
+          fc-cache -f "$HOME/.local/share/fonts"
       - name: Isolated browser experience checks
         run: python scripts/qa_sandbox.py --suite experience
       - name: Isolated family identity checks
+        if: "!cancelled() && steps.browser.outcome == 'success'"
         run: python scripts/qa_sandbox.py --suite family
