@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, startTransition, useContext, useEffect, useState } from 'react'
 import type { View, UpdateParams } from './types'
 
 export const ViewSettings = createContext<{ params: URLSearchParams; update: UpdateParams } | null>(
@@ -52,7 +52,11 @@ export function useLocationState() {
       '',
       `${window.location.pathname}${query ? '?' + query : ''}`,
     )
-    setSearch(window.location.search)
+    // Keep the current page painted while React resolves a lazy page module.
+    // Filters and text inputs on the same page still update synchronously.
+    const search = window.location.search
+    if ((next.get('view') || 'overview') !== view) startTransition(() => setSearch(search))
+    else setSearch(search)
   }
   function restore(query: string, top: number) {
     window.history.replaceState({ ...window.history.state, atlasScroll: window.scrollY }, '')
