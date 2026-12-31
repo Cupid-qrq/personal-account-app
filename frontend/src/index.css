@@ -1288,15 +1288,6 @@ a:focus-visible {
     width: 52px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
 @media print {
   [data-sonner-toaster] {
     display: none !important;

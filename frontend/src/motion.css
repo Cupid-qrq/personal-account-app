@@ -211,24 +211,22 @@
     transform: translateX(100%);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-  .magnetic-content {
-    translate: none !important;
-  }
-}
+/* MotionProvider mirrors the system preference before first paint. Keep the
+   exit name on a closing Radix surface so it receives its animationend even
+   when reduced motion is switched on halfway through dismissal. */
 [data-motion='reduce'] *,
 [data-motion='reduce'] *::before,
 [data-motion='reduce'] *::after {
-  animation: none !important;
+  animation-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
   transition: none !important;
   scroll-behavior: auto !important;
+}
+[data-motion='reduce'] :not([data-state='closed']),
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation-name: none !important;
 }
 [data-motion='reduce'] .magnetic-content {
   translate: none !important;

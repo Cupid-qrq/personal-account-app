@@ -229,6 +229,37 @@ export async function atlasFlows({
       'chart date did not match the applied filter',
     )
   })
+  await check(
+    'switching to reduced motion during dismissal releases the gallery overlay',
+    async () => {
+      await go('?month=2026-10', 'button.landscape')
+      await row('翻阅四季画册')
+      await ready('.print-view')
+      // Exercise the same CSS state as MotionProvider at the start of the real
+      // exit animation, independently of the speed of the browser driver.
+      await evaluate(`() => {
+      const gallery = document.querySelector('.season-dialog')
+      gallery.addEventListener('animationstart', event => {
+        if (event.target === gallery && gallery.dataset.state === 'closed')
+          document.documentElement.dataset.motion = 'reduce'
+      })
+      return true
+    }`)
+      try {
+        await call('press_key', { key: 'Escape' })
+        await until("()=>document.documentElement.dataset.motion==='reduce'")
+        await until("()=>!document.querySelector('.season-dialog,[data-slot=dialog-overlay]')")
+        assert(
+          await evaluate(
+            "()=>getComputedStyle(document.body).pointerEvents!=='none' && !document.querySelector('.atlas-shell')?.closest('[aria-hidden=true]')",
+          ),
+          'an invisible overlay is still blocking the ledger',
+        )
+      } finally {
+        await evaluate("()=>{document.documentElement.dataset.motion='full';return true}")
+      }
+    },
+  )
   await check('weekday drill-down matches the filtered sum and day groups can fold', async () => {
     await go('?month=2026-09&view=analysis', '.weekday-plot')
     await click('button', '日均')
